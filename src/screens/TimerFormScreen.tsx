@@ -66,6 +66,16 @@ export function TimerFormScreen({ navigation, route }: Props) {
   React.useLayoutEffect(() => {
     navigation.setOptions({
       title: isEditing ? 'Edit Timer' : 'New Timer',
+      headerLeft: () => (
+        <Pressable
+          onPress={() => navigation.navigate('TimerList')}
+          hitSlop={8}
+          style={styles.backButton}
+        >
+          <Text style={styles.backArrow}>‹</Text>
+          <Text style={styles.backText}>Timers</Text>
+        </Pressable>
+      ),
       headerRight: () => (
         <Pressable onPress={handleSave}>
           <Text style={styles.saveButton}>Save</Text>
@@ -134,5 +144,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: COLORS.primary,
     fontWeight: '600',
+  },
+  backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  backArrow: {
+    fontSize: 28,
+    color: COLORS.primary,
+    lineHeight: 28,
+  },
+  backText: {
+    fontSize: 16,
+    color: COLORS.primary,
   },
 });

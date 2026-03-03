@@ -36,7 +36,7 @@ export function AppNavigator() {
       <Stack.Screen
         name="TimerRun"
         component={TimerRunScreen}
-        options={{ title: 'Session', headerBackVisible: false }}
+        options={{ title: 'Session' }}
       />
     </Stack.Navigator>
   );

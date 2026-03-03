@@ -43,6 +43,12 @@ export function useCountdown(durationSeconds: number) {
   }, [durationSeconds]);
 
   useEffect(() => {
+    if (!isRunning && !isFinished) {
+      setSecondsLeft(durationSeconds);
+    }
+  }, [durationSeconds]);
+
+  useEffect(() => {
     return () => clearTimer();
   }, [clearTimer]);
 

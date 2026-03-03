@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
@@ -17,6 +17,22 @@ export function TimerRunScreen({ navigation, route }: Props) {
   const { timers } = useTimers();
   const [timer, setTimer] = useState<Timer | undefined>();
   const { playGong } = useGongPlayer();
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerTitle: '',
+      headerLeft: () => (
+        <Pressable
+          onPress={() => navigation.navigate('TimerList')}
+          hitSlop={8}
+          style={styles.backButton}
+        >
+          <Text style={styles.backArrow}>‹</Text>
+          <Text style={styles.backText}>Timers</Text>
+        </Pressable>
+      ),
+    });
+  }, [navigation]);
 
   useEffect(() => {
     const found = timers.find(t => t.id === timerId);
@@ -37,6 +53,7 @@ export function TimerRunScreen({ navigation, route }: Props) {
   const handleCancel = () => {
     deactivateKeepAwake();
     cancel();
+    navigation.goBack();
   };
 
   const handleDone = () => {
@@ -138,17 +155,16 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   cancelButton: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.danger,
     borderRadius: 40,
     paddingVertical: 18,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.border,
   },
   cancelButtonText: {
     fontSize: 20,
-    color: COLORS.textSecondary,
-    fontWeight: '600',
+    color: '#fff',
+    fontWeight: '700',
+    letterSpacing: 2,
     textTransform: 'uppercase',
   },
   doneButton: {
@@ -163,5 +179,19 @@ const styles = StyleSheet.create({
     color: '#1a1a2e',
     fontWeight: '700',
     textTransform: 'uppercase',
+  },
+  backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  backArrow: {
+    fontSize: 28,
+    color: COLORS.primary,
+    lineHeight: 28,
+  },
+  backText: {
+    fontSize: 16,
+    color: COLORS.primary,
   },
 });
