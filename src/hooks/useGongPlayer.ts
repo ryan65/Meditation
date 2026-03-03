@@ -1,0 +1,43 @@
+import { useRef, useCallback } from 'react';
+import { Audio } from 'expo-av';
+import { GONG_LIBRARY } from '../constants/gongs';
+
+export function useGongPlayer() {
+  const soundRef = useRef<Audio.Sound | null>(null);
+
+  const unloadCurrent = useCallback(async () => {
+    if (soundRef.current) {
+      try {
+        await soundRef.current.unloadAsync();
+      } catch {}
+      soundRef.current = null;
+    }
+  }, []);
+
+  const playGong = useCallback(async (gongId: string) => {
+    const gong = GONG_LIBRARY.find(g => g.id === gongId);
+    if (!gong) return;
+
+    await Audio.setAudioModeAsync({
+      playsInSilentModeIOS: true,
+      staysActiveInBackground: true,
+    });
+
+    await unloadCurrent();
+
+    const { sound } = await Audio.Sound.createAsync(gong.file);
+    soundRef.current = sound;
+    await sound.playAsync();
+
+    sound.setOnPlaybackStatusUpdate((status) => {
+      if (status.isLoaded && status.didJustFinish) {
+        sound.unloadAsync();
+        if (soundRef.current === sound) {
+          soundRef.current = null;
+        }
+      }
+    });
+  }, [unloadCurrent]);
+
+  return { playGong };
+}
